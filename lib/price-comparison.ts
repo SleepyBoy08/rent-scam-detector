@@ -47,7 +47,6 @@ export function comparePriceToMarket(extracted: ExtractedListing): PriceComparis
   const { min: marketMin, max: marketMax } = range;
 
   const ratioToMin = price / marketMin;
-  const ratioToMax = price / marketMax;
 
   let isBelowMarket = false;
   let severity: 'none' | 'medium' | 'high' = 'none';

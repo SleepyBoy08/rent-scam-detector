@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./globals.css"; // ignore the underline, this works fine but VS code doesnt like it for some reason
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

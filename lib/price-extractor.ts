@@ -65,7 +65,7 @@ export function extractPrice(text: string): number | null {
     .replace(/\s+/g, " ");          // collapse weird spaces
 
 
-  for (const m of normalized.matchAll(/([\d.,]+)[\s\u00A0\u2009\u202F]*(ft|huf)\b/gi)) {
+  for (const m of normalized.matchAll(/([\d.,]+)[\s\u00A0\u2009\u202F]*(ft|huf?)\b/gi)) {
     const v = parseInt(m[1].replace(/[.,]/g, ''), 10);
     if (v >= 10000 && v <= 1000000) candidates.push(v);
   }
