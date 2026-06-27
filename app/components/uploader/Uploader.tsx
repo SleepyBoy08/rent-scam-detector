@@ -1,7 +1,6 @@
 "use client";
 import { useUploader } from "./useUploader";
 import styles from "../../Product/page.module.css";
-import NavBar from "../NavBar";
 import { highlightMatches } from "../../utils/highlight";
 import { Section } from "../Section";
 import { useState } from "react";
@@ -40,10 +39,6 @@ export default function Uploader() {
 
   return (
     <>
-      <div className="grain" />
-
-      <NavBar/>
-
       <div className={styles["layout"]}>
 
         {/* LEFT — INPUT PANEL */}
