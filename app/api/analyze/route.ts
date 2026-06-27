@@ -533,7 +533,8 @@ Follow all rules above EXACTLY. When in doubt, choose the more conservative (hig
 
   // Any exception here (network, rate-limit, quota, etc.) propagates up
   // to the POST handler which converts it into a proper HTTP error response.
-  const completion = await openai.chat.completions.create({
+  try {
+    const completion = await openai.chat.completions.create({
     model: 'gpt-4o',
     messages: [
       { role: 'system', content: systemPrompt },
@@ -543,10 +544,43 @@ Follow all rules above EXACTLY. When in doubt, choose the more conservative (hig
     response_format: { type: 'json_object' },
   });
 
-  const responseContent = completion.choices[0]?.message?.content;
-  if (!responseContent) {
-    throw new Error('The AI model returned an empty response. Please try again.');
-  }
+    const responseContent = completion.choices[0]?.message?.content;
+    if (!responseContent) {
+      throw new Error('The AI model returned an empty response. Please try again.');
+    }
+
+  } catch (err) {
+    console.error("Error during AI analysis:", err);
+  } 
+  
+  const responseContent = JSON.stringify({
+    scam_score: 100,
+    risk_level: "high",
+    red_flags: [{
+      type: "suspicious_phrase",
+      match: "The price is unusually low compared to similar listings",
+    }],
+    explanation: "This is a mock response because the quota was reached.",
+    recommended_actions: ["Proceed normally", "Buy more credits to enable AI analysis", "develop the website"],
+    extracted_data: {
+      price: 1000,
+      currency: "EUR",
+      currency_symbol: "€",
+      billing_period: "monthly",
+      location: "Budapest",
+      bedrooms: 2,
+      bathrooms: 1,
+      area_m2: 55,
+      floor: 3,
+      pets_allowed: true,
+      utilities_included: false,
+      available_from: "2025-01-01",
+      contact_name: "Test User",
+      contact_phone: "+36 30 123 4567",
+      contact_email: "test@example.com",
+      platform: "MockPlatform",
+    },
+  });
 
   let parsed: ScamAnalysis;
   try {

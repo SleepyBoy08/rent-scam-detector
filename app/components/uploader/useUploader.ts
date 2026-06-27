@@ -1,11 +1,13 @@
 "use client";
 
+import { resizeImage } from "../ResizeImage";
 import { useState, useEffect } from "react";
 import { ScamAnalysis } from "../../utils/types/ScamAnalysis";
 
 export function useUploader() {
+    const [rawFiles, setRawFiles] = useState<File[]>([]); // Store original File objects for the ai
     const [listingText, setListingText] = useState('');
-    const [photos, setPhotos] = useState<File[]>([]);
+    const [photos, setPhotos] = useState<string[]>([]);
     const [analysis, setAnalysis] = useState<ScamAnalysis | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -15,14 +17,16 @@ export function useUploader() {
         const handlePaste = async (e: ClipboardEvent) => {
         const items = e.clipboardData?.items;
         const text = e.clipboardData?.getData("text/plain");
-
+          
         // 1) Handle pasted images (screenshots, copied images)
         if (items) {
           for (const item of items) {
             if (item.type.startsWith("image/")) {
               const file = item.getAsFile();
               if (file) {
-                setPhotos(prev => [...prev, file]);
+                const preview = await resizeImage(file); // wait for the image to be resized
+                setPhotos(prev => [...prev, preview]);
+                setRawFiles(prev => [...prev, file]);
                 return; // stop here if it's an image file
               }
             }
@@ -41,7 +45,11 @@ export function useUploader() {
                 text.split("/").pop()?.split("?")[0] || `image.${ext}`;
 
               const file = new File([blob], filename, { type: blob.type });
-              setPhotos(prev => [...prev, file]);
+
+              const preview = await resizeImage(file); // wait for the image to be resized
+              setPhotos(prev => [...prev, preview]);
+              setRawFiles(prev => [...prev, file]); 
+;
             }
           } catch {
             // ignore CORS failures
@@ -53,12 +61,15 @@ export function useUploader() {
     return () => window.removeEventListener("paste", handlePaste);
 },   []);
 
-    const addFiles = (files: FileList | null) => {
+    const addFiles = async (files: FileList | null) => {
       if (!files || files.length === 0) return;
-      const images = Array.from(files).filter(f => f.type.startsWith('image/'));
-      if (images.length > 0) {
-        setPhotos(prev => [...prev, ...images]);
-      }
+
+      const images = Array.from(files).filter(f => f.type.startsWith("image/"));
+
+      const resized = await Promise.all(images.map(f => resizeImage(f)));
+
+      setPhotos(prev => [...prev, ...resized]);
+      setRawFiles(prev => [...prev, ...images]); // <-- add originals
     };
 
     const handleDragOver = (e: React.DragEvent) => {
@@ -110,7 +121,9 @@ export function useUploader() {
             const ext = blob.type.split('/')[1] || 'jpg';
             const filename = url.split('/').pop()?.split('?')[0] || `image.${ext}`;
             const file = new File([blob], filename, { type: blob.type });
-            setPhotos(prev => [...prev, file]);
+            const preview = await resizeImage(file);
+            setPhotos(prev => [...prev, preview]);
+            setRawFiles(prev => [...prev, file]);
           }
         } catch {
           // ignore CORS failures
@@ -120,12 +133,13 @@ export function useUploader() {
 
     const removePhoto = (index: number) => {
       setPhotos((prev) => prev.filter((_, i) => i !== index));
+      setRawFiles((prev) => prev.filter((_, i) => i !== index));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
 
-      if (!listingText.trim() && photos.length === 0) {
+      if (!listingText.trim() && rawFiles.length === 0) {
         setError('Please enter listing text or upload photos');
         return;
       }
@@ -137,7 +151,9 @@ export function useUploader() {
       try {
         const formData = new FormData();
         formData.append("text", listingText);
-        photos.forEach((p) => formData.append("photos", p));
+
+        // IMPORTANT: send original files, not previews
+        rawFiles.forEach((file) => formData.append("photos", file));
 
         const response = await fetch('/api/analyze', {
           method: 'POST',
@@ -171,7 +187,7 @@ export function useUploader() {
         el.classList.add("ring-2", "ring-amber-400");
         setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 1200);
       }
-    }
+    };
 return {
     photos,
     setListingText,

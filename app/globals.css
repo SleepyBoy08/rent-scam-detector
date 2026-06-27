@@ -1,9 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+/* Reset all heading and paragraph top margins globally */
+h1, h2, h3, h4, h5, h6,
+p, div, section {
+  margin-top: 0;
 }
+
 /* know issue with tailwindcss @theme*/
 @theme inline {
   --color-background: var(--background);
@@ -28,4 +32,229 @@ body {
 .file-zone {
   pointer-events: auto !important;
   outline: 2px solid #3b82f6;
+}
+
+:root {
+  --bg: #141418;
+  --panel-height: calc(100vh - 160px); /* - 56px for the top and bottom 28px margin and - 104px for the navbar*/
+  --surface: #1C1C22;
+  --surface2: #26262E;
+  --border: #2a2a33;
+  --border-light: #343440;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --accent: rgb(59, 130, 246);
+  --accent-dim: rgba(59, 130, 246, 0.1);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.08);
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px;
+}
+
+.sticky-col { position: sticky; top: 32px; }
+
+/* Navigational Bar */
+.nav-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 12px 12px;
+  background: transparent;
+}
+
+.top-nav {
+  background: rgb(255, 255, 255);
+  border-radius: 40px;
+  padding: 12px 20px;
+  margin: 12px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  overflow: visible;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  width: 100px; /* this pushes the text to the right */
+  overflow: visible;
+}
+
+.nav-logo {
+  height: 100%; /* fills the nav bar height */
+  width: auto;
+  object-fit: contain;
+
+  transform: scale(1.3);     /* make it bigger */
+  transform-origin: left center;  /* grow from the left edge */
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+}
+
+.nav-links a {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: black;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color 0.2s ease, font-weight 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: black;              /* text becomes black */
+  transform: scale(1.1);
+  transform-origin: center center;      /* thicker on hover */
+  opacity: 1;                /* optional: remove fade */
+}
+
+.btn-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0,0,0,0.3);
+  border-top-color: #000;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-box {
+  background: var(--red-dim);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-top: 16px;
+}
+.error-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 4px;
+}
+.error-msg { font-size: 13px; color: #fca5a5; }
+
+.fade-in {
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-arrow {
+  font-size: 20px;
+  opacity: 0.8;
+  transition: transform 0.2s ease;
+}
+
+.section-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* Next.js refuses to compile these in module files*/
+
+/* Chrome / Edge / Safari SCROLLBAR*/
+.scrollable::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollable::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 8px;
+}
+
+.scrollable::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+
+.scrollable {
+  scrollbar-width: thin;              /* Firefox SCROLLBAR*/
+  scrollbar-color: #555 #1a1a1a;      /* Firefox SCROLLBAR*/
+}
+
+/* Custom scrollbar for the FORM */
+/* Chrome / Edge / Safari SCROLLBAR*/
+.invisible-scrollable::-webkit-scrollbar {
+  width: 8px;
+}
+
+.invisible-scrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.invisible-scrollable::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 8px;
+}
+
+.invisible-scrollable::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-dim);
+}
+
+.invisible-scrollable {
+  scrollbar-width: thin;                             /* Firefox SCROLLBAR*/
+  scrollbar-color: var(--accent) transparent;        /* Firefox SCROLLBAR*/
+}
+
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+textarea::placeholder { color: var(--muted); }
+
+.file-zone input {
+  display: none;
 }
